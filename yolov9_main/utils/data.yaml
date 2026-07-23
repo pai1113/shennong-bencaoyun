@@ -1,0 +1,7 @@
+
+train: dataset/labeleddata/images/train
+val: dataset/labeleddata/images/train
+
+nc: 1
+
+names: [ '艾草']

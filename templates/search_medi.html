@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药材检索</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background-color: #999;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            min-width: 100px;
+        }
+
+        .back-btn:hover {
+            background-color: #777;
+        }
+
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #B6D3C5;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .search-btn {
+            background-color: #2A5D67;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .search-btn:hover {
+            background-color: #1E484E;
+        }
+
+        .results-area {
+            border: 1px solid #B6D3C5;
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            padding: 8px;
+            border-bottom: 1px solid #E0F0E9;
+            list-style: none;
+        }
+
+        .recommendations {
+            margin-top: 20px;
+        }
+
+        .recommendations h2 {
+            color: #2A5D67;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+            border: 1px solid #B6D3C5;
+            border-radius: 4px;
+        }
+
+        .recommendations li {
+            padding: 8px;
+            border-bottom: 1px solid #E0F0E9;
+        }
+
+        /* 新增图片和信息样式 */
+        .result-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .herb-details {
+            background: #f8faf7;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid #d6e8e1;
+        }
+
+        .herb-details h2 {
+            color: #2A5D67;
+            border-bottom: 2px solid #B6D3C5;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .herb-details h3 {
+            color: #3a7d7d;
+            margin: 15px 0 10px;
+        }
+
+        .herb-details p {
+            line-height: 1.8;
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .herb-details strong {
+            color: #2A5D67;
+        }
+        .carousel {
+    /* 设置轮播图容器的宽度和高度为100%，使其自适应父容器 */
+    width: 100%;
+    height: 100%;
+    overflow: hidden; /* 防止图片超出容器 */
+}
+
+.carousel img {
+    /* 设置图片的宽度和高度为100%，使其自适应容器 */
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 保持图片比例并裁剪以适应容器 */
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">返回</button>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="请输入药材名称或功效" id="searchInput">
+            <button class="search-btn" onclick="performLocalSearch()">本地检索</button>
+            <button class="search-btn" style="background-color: #4CAF50;" onclick="performOnlineSearch()">联网检索</button>
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <!-- 搜索结果将在这里显示 -->
+        </div>
+
+        <div class="recommendations">
+            <h2>推荐草药</h2>
+            <ul>
+                <li>当归 - 补血活血</li>
+                <li>黄芪 - 补气升阳</li>
+                <li>枸杞 - 滋补肝肾</li>
+                <li>甘草 - 益气补中</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+
+        function performLocalSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const resultsArea = document.getElementById('resultsArea');
+            const query = searchInput.value.trim();
+
+            if (!query) {
+                alert("请输入检索内容");
+                return;
+            }
+
+            // 清空结果区域
+            resultsArea.innerHTML = '';
+
+            // 特殊处理：当检索内容为“人参”时，显示人参的照片和详细信息
+            if (query === "人参") {
+                // 显示人参的照片
+                resultsArea.innerHTML = `
+             <div class="carousel">
+                <img src="../static/slideimages/A.jpg" alt="Slide 1" class="active">
+            </div>
+                    <div class="herb-details">
+                        <h2>🌱 人参的详细知识</h2>
+                        <h3>一、人参的分类</h3>
+                        <p><strong>按生长环境分类</strong></p>
+                        <p>- <strong>野山参</strong>：自然生长在深山密林中，未经人工栽培，生长周期长，一般需15年以上，品质优良，药效高，但产量稀少，价格昂贵，已被列入濒危保护，禁止随意采挖。</p>
+                        <p>- <strong>移山参</strong>：将野山参移植到固定山地进行管理和照顾，其生长过程受到较少的人工干预，品质较好，但产量也较低。</p>
+                        <p>- <strong>园参</strong>：在人工环境下种植和培育的人参，一般栽培6-7年后收获，产量较高，是市场上常见的人参品种。</p>
+                        <p><strong>按炮制方式分类</strong></p>
+                        <p>- <strong>红参</strong>：将鲜人参经过蒸制后再干燥而成，外观呈红棕色，质地较硬，具有大补元气、补脾益肺等功效，适用于气虚欲脱、脉微欲绝的重危证候。</p>
+                        <p>- <strong>白参</strong>：鲜人参经过去皮、晒干等处理，外观呈白色或淡黄色，质地较脆，具有补气、生津、安神等作用，适用于肺气虚弱、脾气不足等证。</p>
+                        <p>- <strong>生晒参</strong>：鲜人参直接晒干而成，保留了人参的原始形态和大部分营养成分，具有补气养阴、清热生津的功效，适用于气阴两虚的病症。</p>
+                        <p>- <strong>糖参</strong>：鲜人参经过去皮、浸糖等处理，口感较甜，具有补气、生津的作用，但糖分含量较高，糖尿病患者慎用。</p>
+                        <p><strong>按产地分类</strong></p>
+                        <p>- <strong>吉林人参</strong>：产自吉林省，吉林长白山地区土壤肥沃、气候适宜，所产人参品质优良，有效成分含量高，是人参的主要产地之一。</p>
+                        <p>- <strong>辽宁人参</strong>：产自辽宁省，辽宁人参根体粗壮，有效成分含量较高，品质也较为上乘。</p>
+                        <p>- <strong>高丽参</strong>：主产于朝鲜半岛，品质较高，与吉林人参齐名，具有大补元气、补脾益肺等功效。</p>
+                        <p>- <strong>西洋参</strong>：原产于北美洲，后引入中国种植，其性凉，味甘、微苦，具有补气养阴、清热生津的作用，适用于阴虚火旺、肺燥咳嗽等证。</p>
+                        <h3>二、人参的功效</h3>
+                        <p><strong>补气固脱</strong></p>
+                        <p>人参具有大补元气的作用，可用于治疗气虚欲脱、脉微欲绝的重危证候，如因大失血、大吐泻或久病、大病所致的气虚欲脱，单用人参大量浓煎服，即有大补元气，复脉固脱之效，如独参汤。若兼见四肢逆冷，阳气衰微者，可配附子以益气回阳，即参附汤。</p>
+                        <p><strong>补脾益肺</strong></p>
+                        <p>用于治疗脾气虚弱的倦怠乏力、食少便溏等证，可配白术、茯苓、甘草等益气健脾药同用，如四君子汤。对于肺气虚弱的短气喘促、懒言声微，脉虚自汗等证，人参能补益肺气，可配黄芪、五味子等同用。</p>
+                        <p><strong>生津止渴</strong></p>
+                        <p>人参具有生津止渴的功效，可用于治疗热病气津两伤，身热口渴及消渴等证。治身热汗多，口渴脉虚，常配石膏、知母等同用，如白虎加人参汤；治消渴证，可与天花粉、生地黄、黄芪等同用。</p>
+                        <p><strong>安神益智</strong></p>
+                        <p>人参能安神益智，可用于治疗气血亏虚的心悸，失眠，健忘等证，可单用，亦可配伍生地、丹参、酸枣仁等养血安神药同用，如天王补心丹。此外，人参对于神的作用具有双向调节作用，既能在神气不足时提神，又能在气虚气上浮、神不安或睡不着时安神。</p>
+                        <h3>三、人参的食用方法</h3>
+                        <p><strong>鲜人参</strong>：鲜人参可直接生食，如切成薄片含于口中慢慢咀嚼，能直接吸收人参中的营养成分，具有补气生津的作用，适用于气阴两虚的病症。此外，鲜人参还可用于煲汤，如与鸡、瘦肉等食材一起炖煮，既能增加汤的营养，又能在食用时吸收人参的药效。</p>
+                        <p><strong>干人参</strong>：干人参常见的食用方法有研末吞服和泡茶饮用。研末吞服时，每次1.5-2克，可用于治疗各种气虚证候。泡茶饮用则较为方便，将干人参切片或掰碎，用开水冲泡后饮用，具有补气养阴、清热生津的功效。</p>
+                        <p><strong>人参制剂</strong>：人参还可制成各种制剂，如人参酒、参术酒等。人参酒具有补气养血、安神的作用，可用于治疗久病气虚、肺虚气喘、津伤口渴、心神不安、失眠多梦等症状。参术酒则适用于脾胃气虚、气短乏力、面黄形瘦、食少便溏等情况。</p>
+                        <h3>四、人参的鉴别方法</h3>
+                        <p><strong>外观特征</strong></p>
+                        <p>- 野山参：主根头部形如草帽顶上之钝圆的形状，称为“端肩膀”；主根下部有二条支根，分开成八字形，称为“武形”；根茎上生出的不定根，如大枣的核，称为“枣核艼”；须根上生长着一些疣状突起，形似珍珠，称为“珍珠点”。</p>
+                        <p>- 园参：根挺直，体态不美观，两腿不均称，称为“笨体”；根粗短，两腿多向旁伸者，称为“横体”；根顺直，称为“顺体”。</p>
+                        <p><strong>质地和气味</strong></p>
+                        <p>- 质地：野山参质地坚硬，断面白色，有放射状裂隙；园参质脆，体轻，断面平坦。</p>
+                        <p>- 气味：野山参具有特殊的香气，味先苦后甘；园参气香，味苦。</p>
+                        <h3>五、人参的注意事项</h3>
+                        <p><strong>配伍禁忌</strong></p>
+                        <p>- 人参反藜芦，畏五灵脂，在使用人参时应避免与藜芦、五灵脂等药物同时使用，以免影响药效或产生不良反应。</p>
+                        <p><strong>使用禁忌</strong></p>
+                        <p>- 实热证、湿热阻滞者慎服，因人参性偏温，可能会加重体内的热邪。</p>
+                        <p>- 青少年及儿童一般不宜服用人参，因其身体处于生长发育阶段，过早服用人参可能会导致性早熟等问题。</p>
+                        <p>- 孕妇和哺乳期妇女应在医生指导下谨慎使用人参，以免对胎儿或婴儿产生不良影响。</p>
+                        <p><strong>剂量控制</strong></p>
+                        <p>- 人参的使用剂量应根据具体情况而定，一般入汤剂5-10克，用于急重证时剂量可酌增为15-30克。过量服用人参可能会导致中毒等不良反应，如出现烦躁、失眠、食欲减退等症状，应立即停药并就医。</p>
+                    </div>
+                `;
+            } else {
+                // 模拟本地检索结果
+                const localResults = [
+                    `药材名称：${query}，功效：清热解毒`,
+                    `药材名称：${query}，功效：补气养血`,
+                    `药材名称：${query}，功效：祛风除湿`
+                ];
+
+                // 清空并显示本地检索结果
+                resultsArea.innerHTML = localResults.map(result =>
+                    `<li class="result-item">${result}</li>`
+                ).join('');
+            }
+        }
+
+        function performOnlineSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const resultsArea = document.getElementById('resultsArea');
+            const query = searchInput.value.trim();
+
+            if (!query) {
+                alert("请输入检索内容");
+                return;
+            }
+
+            // 模拟连网检索结果
+            // 这里使用 setTimeout 模拟异步请求
+            setTimeout(() => {
+                const onlineResults = [
+                    `药材名称：${query}，功效：增强免疫力`,
+                    `药材名称：${query}，功效：改善心血管健康`,
+                    `药材名称：${query}，功效：调节血糖`
+                ];
+
+                // 在本地检索结果后追加连网检索结果
+                resultsArea.innerHTML = onlineResults.map(result =>
+                    `<li class="result-item">${result}</li>`
+                ).join('');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

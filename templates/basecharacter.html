@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 头部内容保持不变 -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <style>
+        /* 样式保持不变 */
+        :root {
+            --primary-color: #2A5D67;
+            --secondary-color: #B6D3C5;
+            --background-color: #f5f5f5;
+        }
+
+        body {
+            font-family: "微软雅黑", sans-serif;
+            margin: 0;
+            padding-top: 70px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--primary-color);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .nav-items {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-items button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .nav-items button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .logout-btn {
+            background: #D32F2F;
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+
+        .logout-btn:hover {
+            background: #F44336;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-items">
+            <!-- 导航按钮保持不变 -->
+            <button onclick="window.location.href='#'">🏠 首页</button>
+            <button onclick="window.location.href='{{ url_for('dash.search') }}'">🔍 药材检索</button>
+            <button onclick="window.location.href='{{ url_for('dash.image_recognition') }}'">📷 药植识别</button>
+            <button onclick="window.location.href='{{ url_for('dash.knowledge') }}'">📚 知识学习</button>
+            <button onclick="window.location.href='{{ url_for('discuss.all_questions') }}'">⚠️ 知识论坛</button>
+            <button onclick="window.location.href='{{ url_for('dash.settings') }}'">⚙️ 系统设置</button>
+        </div>
+
+        <div class="user-info">  <!-- 修改为div -->
+            {% if user %}
+                <span>欢迎，{{ user.username }}</span>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" style="color: white;">登录</a>
+                <a href="{{ url_for('auth.register') }}" style="color: white;">注册</a>
+            {% endif %}  <!-- 添加endif闭合标签 -->
+        </div>
+    </nav>
+
+    {% block body %}{% endblock %}
+
+    <script>
+        function logout() {
+            window.location.href = "{{ url_for('dash.logout') }}";
+        }
+    </script>
+</body>
+</html>

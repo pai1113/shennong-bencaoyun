@@ -1,0 +1,182 @@
+{% extends "basecharacter.html" %}
+
+{% block title %}图像识别 - 中医药智慧系统{% endblock %}
+
+{% block body %}
+<style>
+    /* 保留原有样式并进行优化 */
+    :root {
+        --card-background: rgba(255, 255, 255, 0.85);
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 50px auto;
+        background: var(--card-background);
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+        color: var(--primary-color);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .image-section, .result-section {
+        margin: 20px 0;
+    }
+
+    .image-section img, .result-section img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+
+    .result-section {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid var(--secondary-color);
+    }
+
+    .result-section p {
+        margin: 0;
+        font-size: 14px;
+        color: #333;
+    }
+    
+    .result-section img {
+        border: 2px solid var(--secondary-color);
+        border-radius: 8px;
+        margin-top: 10px;
+    }
+
+    /* 新增表单样式 */
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    input[type="file"] {
+        padding: 10px;
+        border: 1px solid var(--secondary-color);
+        border-radius: 4px;
+    }
+
+    input[type="submit"] {
+        background: var(--primary-color);
+        color: white;
+        padding: 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    input[type="submit"]:hover {
+        background: #1E484E;
+    }
+</style>
+
+<div class="container">
+    <h2>图像识别</h2>
+
+    <!-- 图像上传表单 -->
+    <form action="http://127.0.0.1:5000/imagerec/predict" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept="image/*" required>
+        <input type="submit" value="上传图片进行识别">
+    </form>
+
+    <!-- 图像待识别框 -->
+    <div class="image-section">
+        <h3>图像待识别框</h3>
+        <img id="uploaded-image" src="" alt="上传的图片" style="display: none;">
+    </div>
+
+    <!-- 结果显示框 -->
+    <div class="result-section">
+        <h3>识别结果</h3>
+        <img id="result-image" style="display: none; max-width: 100%; margin-top: 10px;">
+        <p id="result-text">等待识别结果...</p>
+    </div>
+</div>
+
+<script>
+    // 增强版脚本功能
+    document.querySelector('form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        const fileInput = document.querySelector('input[type="file"]');
+        const submitButton = document.querySelector('input[type="submit"]');
+        const originalButtonText = submitButton.value;
+        
+        // 添加加载状态
+        submitButton.value = '识别中...';
+        submitButton.disabled = true;
+
+        const file = fileInput.files[0];
+        if (!file) {
+            alert("请选择一张图片！");
+            submitButton.value = originalButtonText;
+            submitButton.disabled = false;
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        // 显示上传的图片
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('uploaded-image').src = e.target.result;
+            document.getElementById('uploaded-image').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+
+        // 发送请求
+        fetch(this.action, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP错误! 状态码: ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            const resultText = document.getElementById('result-text');
+            const resultImage = document.getElementById('result-image');
+            
+            if (data.error) {
+                resultText.textContent = data.error;
+                resultImage.style.display = 'none';
+            } else {
+                resultText.innerHTML = `
+                    识别结果：<br>
+                    • 类别: ${data.class}<br>
+                    • 最高置信度: ${data.max_confidence.toFixed(2)*100}%<br>
+
+                `;
+                
+                if (data.result_image) {
+                    resultImage.src = 'data:image/jpg;base64,' + data.result_image;
+                    resultImage.style.display = 'block';
+                }
+            }
+        })
+        .catch(error => {
+            console.error("上传失败:", error);
+            document.getElementById('result-text').textContent = 
+                `识别失败: ${error.message || '请检查网络连接或后端服务'}`;
+        })
+        .finally(() => {
+            submitButton.value = originalButtonText;
+            submitButton.disabled = false;
+        });
+    });
+</script>
+{% endblock %}

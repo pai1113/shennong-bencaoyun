@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统设置</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2A5D67;
+            --secondary-color: #4CAF50;
+            --background-color: #f5f5f5;
+            --card-color: rgba(255, 255, 255, 0.85);
+            --text-color: #333;
+            --border-color: #B6D3C5;
+            --hover-color: rgba(200, 200, 200, 0.3);
+            --max-width: 1400px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            padding: 20px;
+            transition: background-color 0.3s;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .main-container {
+            display: flex;
+            min-height: 600px;
+            gap: 20px;
+        }
+
+        .nav-sidebar {
+            width: 220px;
+            background-color: var(--card-color);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-button {
+            width: 100%;
+            padding: 14px 18px;
+            margin: 10px 0;
+            background: transparent;
+            border: none;
+            color: var(--primary-color);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .nav-button i {
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .nav-button:hover {
+            background-color: var(--hover-color);
+            color: var(--secondary-color);
+        }
+
+        .content-area {
+            flex: 1;
+            background-color: var(--card-color);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-section {
+            display: none;
+            margin-bottom: 25px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 12px;
+        }
+
+        .setting-item {
+            margin-bottom: 25px;
+            padding: 18px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .setting-label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .setting-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            background: rgba(255,255,255,0.82);
+            transition: border-color 0.3s;
+        }
+
+        .setting-input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .setting-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .setting-button:hover {
+            background-color: #1E484E;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .avatar-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .avatar-image {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            background-color: #ddd;
+            border: 3px solid var(--primary-color);
+        }
+
+        .back-button {
+            background-color: #999;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            width: 100%;
+            font-weight: 500;
+        }
+
+        .back-button:hover {
+            background-color: #777;
+        }
+
+        .details-box {
+            background: #F6FBF7;
+            border-radius: 24px;
+            padding: 25px;
+            margin-top: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .details-row {
+            display: flex;
+            margin-bottom: 18px;
+            align-items: center;
+        }
+
+        .details-label {
+            width: 120px;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+
+        .theme-switch {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .theme-switch label {
+            margin-right: 15px;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+
+        .theme-toggle {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 35px;
+        }
+
+        .theme-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .theme-toggle .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 35px;
+        }
+
+        .theme-toggle .slider:before {
+            position: absolute;
+            content: "";
+            height: 27px;
+            width: 27px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        .theme-toggle input:checked + .slider {
+            background-color: var(--secondary-color);
+        }
+
+        .theme-toggle input:checked + .slider:before {
+            transform: translateX(35px);
+        }
+
+        .language-selector {
+            margin-bottom: 18px;
+        }
+
+        .language-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+
+        .language-selector select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.82);
+        }
+
+        @media (max-width: 992px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .nav-sidebar {
+                width: 100%;
+            }
+
+            .nav-sidebar, .content-area {
+                padding: 15px;
+            }
+
+            .settings-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="nav-sidebar">
+            <button class="nav-button" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+                返回
+            </button>
+            <button class="nav-button" onclick="showSection('account')">
+                <i class="fas fa-user"></i>
+                账户信息
+            </button>
+            <button class="nav-button" onclick="showSection('preferences')">
+                <i class="fas fa-cog"></i>
+                偏好设置
+            </button>
+            <button class="nav-button" onclick="showSection('security')">
+                <i class="fas fa-lock"></i>
+                安全设置
+            </button>
+            <button class="nav-button" onclick="showSection('data')">
+                <i class="fas fa-database"></i>
+                数据管理
+            </button>
+            <button class="nav-button" onclick="showSection('apps')">
+                <i class="fas fa-mobile-alt"></i>
+                应用与设备
+            </button>
+            <button class="nav-button" onclick="showSection('help')">
+                <i class="fas fa-question-circle"></i>
+                帮助与支持
+            </button>
+            <button class="nav-button" onclick="showSection('about')">
+                <i class="fas fa-info-circle"></i>
+                关于系统
+            </button>
+        </div>
+        <div class="content-area">
+            <!-- 账户信息 -->
+            <div id="account" class="settings-section active">
+                <h2 class="section-title">账户信息</h2>
+                <div class="avatar-container">
+                    <div class="avatar-image"></div>
+                    <button class="setting-button" onclick="uploadAvatar()">
+                        <i class="fas fa-upload"></i>
+                        上传头像
+                    </button>
+                </div>
+                <div class="details-box">
+                    <div class="details-row">
+                        <label class="details-label">昵称：</label>
+                        <input type="text" class="setting-input" id="nickname" placeholder="请输入昵称">
+                    </div>
+                    <div class="details-row">
+                        <label class="details-label">联系方式：</label>
+                        <input type="text" class="setting-input" id="contact" placeholder="请输入联系方式">
+                    </div>
+                    <div class="details-row">
+                        <label class="details-label">个人简介：</label>
+                        <input type="text" class="setting-input" id="bio" placeholder="写点介绍吧">
+                    </div>
+                    <button class="setting-button" onclick="saveAccountSettings()">保存</button>
+                </div>
+            </div>
+
+            <!-- 偏好设置 -->
+            <div id="preferences" class="settings-section">
+                <h2 class="section-title">偏好设置</h2>
+                <div class="setting-item">
+                    <div class="theme-switch">
+                        <label for="theme-toggle">界面主题</label>
+                        <label class="theme-toggle">
+                            <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="setting-item language-selector">
+                    <label for="language-select">语言选择</label>
+                    <select id="language-select" onchange="changeLanguage()">
+                        <option value="zh-CN">中文</option>
+                        <option value="en-US">English</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">通知偏好:</label>
+                    <button class="setting-button">设置通知偏好</button>
+                </div>
+                <button class="setting-button" onclick="savePreferences()">保存</button>
+            </div>
+
+            <!-- 安全设置 -->
+            <div id="security" class="settings-section">
+                <h2 class="section-title">安全设置</h2>
+                <div class="setting-item">
+                    <label class="setting-label">修改密码:</label>
+                    <input type="password" class="setting-input" id="new-password" placeholder="请输入新密码">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">启用双重验证:</label>
+                    <button class="setting-button">设置双重验证</button>
+                </div>
+                <button class="setting-button" onclick="saveSecuritySettings()">保存</button>
+            </div>
+
+            <!-- 数据管理 -->
+            <div id="data" class="settings-section">
+                <h2 class="section-title">数据管理</h2>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-edit"></i>
+                        管理药材数据
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-save"></i>
+                        数据备份与恢复
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-cloud-download-alt"></i>
+                        数据导出
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        数据导入
+                    </button>
+                </div>
+            </div>
+
+            <!-- 应用与设备 -->
+            <div id="apps" class="settings-section">
+                <h2 class="section-title">应用与设备设置</h2>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-laptop"></i>
+                        设备管理
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-plug"></i>
+                        API管理
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-puzzle-piece"></i>
+                        插件管理
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-mobile"></i>
+                        移动设备同步
+                    </button>
+                </div>
+            </div>
+
+            <!-- 帮助与支持 -->
+            <div id="help" class="settings-section">
+                <h2 class="section-title">帮助与支持</h2>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-question-circle"></i>
+                        常见问题
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-comment"></i>
+                        反馈与建议
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-headset"></i>
+                        联系客服
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-book"></i>
+                        使用指南
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-video"></i>
+                        视频教程
+                    </button>
+                </div>
+            </div>
+
+            <!-- 关于系统 -->
+            <div id="about" class="settings-section">
+                <h2 class="section-title">关于系统</h2>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-info-circle"></i>
+                        系统信息
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-certificate"></i>
+                        版权信息
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-bug"></i>
+                        已知问题
+                    </button>
+                </div>
+                <div class="setting-item">
+                    <button class="setting-button">
+                        <i class="fas fa-sync-alt"></i>
+                        检查更新
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据库连接配置
+        const dbConfig = {
+            host: '172.19.120.214',
+            user: 'remote',
+            password: 'remotemysql',
+            database: 'm_info',
+            port: 3306
+        };
+
+        // 模拟数据库连接
+        let dbConnection = {
+            query: function(sql, callback) {
+                // 这里应该是实际的数据库查询操作
+                console.log('Executing SQL:', sql);
+                setTimeout(() => {
+                    callback(null, '模拟数据库查询结果');
+                }, 500);
+            }
+        };
+
+        // 页面加载时从数据库获取最新数据
+        window.onload = function() {
+            fetchSettingsFromDB();
+        };
+
+        // 从数据库获取设置数据
+        function fetchSettingsFromDB() {
+            const sql = 'SELECT * FROM system_settings WHERE id = 1';
+            dbConnection.query(sql, (err, results) => {
+                if (err) {
+                    console.error('Error fetching settings from database:', err);
+                    return;
+                }
+                const settings = results[0];
+                if (settings) {
+                    document.getElementById('nickname').value = settings.nickname || '';
+                    document.getElementById('contact').value = settings.contact || '';
+                    document.getElementById('bio').value = settings.bio || '';
+                    document.getElementById('theme-toggle').checked = settings.dark_theme === 1;
+                    document.getElementById('language-select').value = settings.language || 'zh-CN';
+                }
+            });
+        }
+
+        // 保存账户信息设置
+        function saveAccountSettings() {
+            const nickname = document.getElementById('nickname').value;
+            const contact = document.getElementById('contact').value;
+            const bio = document.getElementById('bio').value;
+
+            const sql = `UPDATE system_settings SET nickname='${nickname}', contact='${contact}', bio='${bio}' WHERE id=1`;
+            dbConnection.query(sql, (err, results) => {
+                if (err) {
+                    console.error('Error saving account settings:', err);
+                    alert('保存失败，请重试');
+                    return;
+                }
+                alert('保存成功');
+            });
+        }
+
+        // 保存偏好设置
+        function savePreferences() {
+            const darkTheme = document.getElementById('theme-toggle').checked ? 1 : 0;
+            const language = document.getElementById('language-select').value;
+
+            const sql = `UPDATE system_settings SET dark_theme=${darkTheme}, language='${language}' WHERE id=1`;
+            dbConnection.query(sql, (err, results) => {
+                if (err) {
+                    console.error('Error saving preferences:', err);
+                    alert('保存失败，请重试');
+                    return;
+                }
+                alert('保存成功');
+            });
+        }
+
+        // 保存安全设置
+        function saveSecuritySettings() {
+            const newPassword = document.getElementById('new-password').value;
+
+            if (newPassword) {
+                const sql = `UPDATE system_settings SET password='${newPassword}' WHERE id=1`;
+                dbConnection.query(sql, (err, results) => {
+                    if (err) {
+                        console.error('Error saving security settings:', err);
+                        alert('保存失败，请重试');
+                        return;
+                    }
+                    alert('保存成功');
+                });
+            } else {
+                alert('请输入新密码');
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            const selectedSection = document.getElementById(sectionId);
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+        }
+
+        function goBack() {
+            window.location.href = "dashboard.html";
+        }
+
+        function uploadAvatar() {
+            alert("请实现头像上传功能");
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.classList.toggle('dark-theme');
+
+            if (isDark) {
+                document.documentElement.style.setProperty('--primary-color', '#343a40');
+                document.documentElement.style.setProperty('--secondary-color', '#28a745');
+                document.documentElement.style.setProperty('--background-color', '#212529');
+                document.documentElement.style.setProperty('--card-color', 'rgba(52, 58, 64, 0.9)');
+                document.documentElement.style.setProperty('--text-color', '#fff');
+                document.documentElement.style.setProperty('--border-color', '#495057');
+                document.documentElement.style.setProperty('--hover-color', 'rgba(100, 100, 100, 0.3)');
+            } else {
+                document.documentElement.style.setProperty('--primary-color', '#2A5D67');
+                document.documentElement.style.setProperty('--secondary-color', '#4CAF50');
+                document.documentElement.style.setProperty('--background-color', '#f5f5f5');
+                document.documentElement.style.setProperty('--card-color', 'rgba(255, 255, 255, 0.85)');
+                document.documentElement.style.setProperty('--text-color', '#333');
+                document.documentElement.style.setProperty('--border-color', '#B6D3C5');
+                document.documentElement.style.setProperty('--hover-color', 'rgba(200, 200, 200, 0.3)');
+            }
+        }
+
+        function changeLanguage() {
+            const select = document.getElementById('language-select');
+            const lang = select.value;
+            alert(`语言已切换为: ${lang === 'zh-CN' ? '中文' : 'English'}`);
+            // 实际应用中，这里应该更新页面内容为所选语言
+        }
+    </script>
+</body>
+</html>

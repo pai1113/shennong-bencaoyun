@@ -1,0 +1,85 @@
+{% extends "basecharacter.html" %}  <!-- 根据实际父模板文件名修改 -->
+
+{% block title %}知识论坛 - 全部问题{% endblock %}
+
+{% block body %}
+<div class="container" style="max-width: 1200px; margin: 20px auto; padding: 0 20px;">
+    <!-- 标题和发布按钮 -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="color: var(--primary-color); margin: 0;">知识论坛</h1>
+        {% if user %}
+            <a href="{{ url_for('discuss.post_question') }}"
+               style="background: var(--primary-color);
+                      color: white;
+                      padding: 10px 20px;
+                      border-radius: 4px;
+                      text-decoration: none;
+                      transition: background 0.3s;">
+                ✏️ 发布新问题
+            </a>
+        {% else %}
+            <div style="color: var(--primary-color);">
+                请<a href="{{ url_for('auth.login') }}" style="color: #D32F2F;">登录</a>后提问
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 问题列表 -->
+    <div class="question-list" style="display: grid; gap: 20px;">
+        {% if questions %}
+            {% for question in questions %}
+                <div class="question-card"
+                     style="background: white;
+                            padding: 20px;
+                            border-radius: 8px;
+                            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+                            transition: transform 0.2s;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <h3 style="margin: 0; color: var(--primary-color);">{{ question.title }}</h3>
+                        <span style="color: #666; font-size: 0.9em;">
+                            {{ question.create_time.strftime('%Y-%m-%d %H:%M') }}
+                        </span>
+                    </div>
+                    <div style="color: #444; line-height: 1.6; margin-bottom: 15px;">
+                        {{ question.content|safe }}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--primary-color); font-size: 0.9em;">
+                            👤 {{ question.author.username }}
+                        </span>
+                        <a href="{{ url_for('discuss.question_details',qa_id=question.id) }}"
+                           style="color: var(--primary-color);
+                                  text-decoration: none;
+                                  padding: 5px 10px;
+                                  border: 1px solid var(--primary-color);
+                                  border-radius: 4px;">
+                            查看详情 →
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; color: #666; padding: 50px 0;">
+                暂无问题，快来发布第一个提问吧！
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    /* 悬停动画效果 */
+    .question-card:hover {
+        transform: translateY(-3px);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .container {
+            padding: 0 15px;
+        }
+        .question-card {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}

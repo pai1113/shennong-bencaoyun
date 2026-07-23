@@ -1,0 +1,128 @@
+{% extends "basecharacter.html" %}
+
+{% block title %}神农百草云——智能中药材识别服务平台{% endblock %}
+
+{% block body %}
+    <style>
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: var(--background-color);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .carousel {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .carousel img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--secondary-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .scroll-box {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .list-unstyled {
+            padding: 0;
+            list-style: none;
+        }
+
+        .list-unstyled li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+    </style>
+
+    <div class="container">
+        <div class="content">
+            <h2 style="text-align: center;">中医药智慧云平台</h2>
+            
+            <div class="carousel">
+                <img src="../static/slideimages/slide1.jpg" alt="Slide 1" class="active">
+                <img src="../static/slideimages/slide2.jpg" alt="Slide 2" style="display: none;">
+                <img src="../static/slideimages/slide3.jpg" alt="Slide 3" style="display: none;">
+            </div>
+
+            <div class="card">
+                <h3>常用药材库</h3>
+                <div class="scroll-box">
+                    <ul class="list-unstyled">
+                        <li>当归</li>
+                        <li>黄芪</li>
+                        <li>人参</li>
+                        <li>枸杞</li>
+                        <li>甘草</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>今日药典推荐</h3>
+                <div class="scroll-box">
+                    <ul class="list-unstyled">
+                        <li>金银花</li>
+                        <li>菊花</li>
+                        <li>茯苓</li>
+                        <li>白术</li>
+                        <li>熟地黄</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>今日推荐</h3>
+                <div class="scroll-box">
+                    <ul class="list-unstyled">
+                        <li>杏仁奶（适合春季润燥）<br>材料：甜杏仁20克，大米50克，冰糖适量。</li>
+                        <li>绿豆汤（适合夏季消暑）<br>材料：绿豆100克，冰糖适量。</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 轮播图功能
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel img');
+
+        function showSlide(index) {
+            slides[currentSlide].style.display = 'none';
+            slides[index].style.display = 'block';
+            currentSlide = index;
+        }
+
+        setInterval(() => {
+            let nextSlide = (currentSlide + 1) % slides.length;
+            showSlide(nextSlide);
+        }, 3000);
+    </script>
+{% endblock %}

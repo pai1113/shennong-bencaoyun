@@ -1,0 +1,140 @@
+{% extends "basecharacter.html" %}
+
+{% block title %}{{question.title}}{% endblock %}
+
+{% block body %}
+<div class="container" style="max-width: 1200px; margin: 20px auto; padding: 0 20px;">
+    <!-- 返回按钮 -->
+    <a href="{{ url_for('discuss.all_questions') }}"
+       style="color: var(--primary-color);
+              text-decoration: none;
+              display: inline-block;
+              margin-bottom: 20px;">
+        ← 返回问题列表
+    </a>
+
+    <!-- 问题详情卡片 -->
+    <div class="question-card"
+         style="background: white;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+                margin-bottom: 30px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <h1 style="margin: 0; color: var(--primary-color);">{{ question.title }}</h1>
+            <span style="color: #666; font-size: 0.9em;">
+                {{ question.create_time.strftime('%Y-%m-%d %H:%M') }}
+            </span>
+        </div>
+        <div style="color: #444; line-height: 1.6; margin-bottom: 20px;">
+            {{ question.content|safe }}
+        </div>
+        <div style="border-top: 1px solid #eee; padding-top: 15px;">
+            <span style="color: var(--primary-color); font-size: 0.9em;">
+                👤 {{ question.author.username }}
+            </span>
+        </div>
+    </div>
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+        <div class="flash-messages">
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+    <!-- 评论区域 -->
+    <div style="background: white;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3 style="margin: 0 0 25px 0; color: var(--primary-color);">
+            评论（{{ question.answers|length }}）
+        </h3>
+
+        <!-- 评论列表 -->
+        <div style="display: grid; gap: 25px;">
+            {% for answer in question. answers  %}
+            <div class="comment-item"
+                 style="display: flex;
+                        gap: 15px;
+                        padding: 15px;
+                        background: #f8f9fa;
+                        border-radius: 6px;">
+                <div style="flex-shrink: 0; color: var(--primary-color);">💬</div>
+                <div style="flex-grow: 1;">
+                    <div style="display: flex;
+                               justify-content: space-between;
+                               margin-bottom: 8px;">
+                        <span style="font-weight: 500; color: var(--primary-color);">
+                            {{ answer.author.username }}
+                        </span>
+                        <span style="color: #666; font-size: 0.85em;">
+                            {{ answer.create_time.strftime('%Y-%m-%d %H:%M') }}
+                        </span>
+                    </div>
+                    <div style="color: #444; line-height: 1.5;">
+                        {{ answer.content }}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; color: #666; padding: 20px 0;">
+                暂无评论，快来发表你的看法吧~
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 发表评论表单 -->
+        <div style="margin-top: 30px;">
+            {% if user %}
+            <form action="{{ url_for('discuss.post_answer') }}" method="POST">
+                <input type="hidden" name="question_id" value="{{question.id}}">
+                <textarea name="content"
+                          style="width: 100%;
+                                 height: 100px;
+                                 padding: 12px;
+                                 border: 1px solid #ddd;
+                                 border-radius: 4px;
+                                 margin-bottom: 15px;"
+                          placeholder="输入你的评论..."></textarea>
+                <button type="submit"
+                        style="background: var(--primary-color);
+                               color: white;
+                               padding: 8px 20px;
+                               border: none;
+                               border-radius: 4px;
+                               cursor: pointer;">
+                    发表评论
+                </button>
+            </form>
+            {% else %}
+            <div style="text-align: center; color: var(--primary-color); padding: 20px 0;">
+                请<a href="{{ url_for('auth.login') }}" style="color: #D32F2F;">登录</a>后参与评论
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    /* 保持与问题列表一致的悬停动画 */
+    .question-card:hover {
+        transform: translateY(-3px);
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .container {
+            padding: 0 15px;
+        }
+        h1 {
+            font-size: 1.5rem;
+        }
+        .comment-item {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}

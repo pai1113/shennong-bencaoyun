@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中医药知识学习平台</title>
+    <style>
+        :root {
+            --primary-color: #2A5D67;
+            --secondary-color: #B6D3C5;
+            --background-color: #f8faf7;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            line-height: 1.6;
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 导航样式 */
+        .nav {
+            background-color: var(--primary-color);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav ul {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .nav a:hover {
+            color: var(--secondary-color);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 知识卡片样式 */
+        .knowledge-section {
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin: 1.5rem 0;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            border-left: 5px solid var(--secondary-color);
+            padding-left: 1.2rem;
+            margin: 0 0 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        /* 详细内容样式 */
+        .content-block {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #f4f9f6;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .content-block h3 {
+            color: #3a7d7d;
+            margin-bottom: 0.8rem;
+            font-size: 1.5rem;
+        }
+
+        .content-block ul {
+            padding-left: 1.5rem;
+        }
+
+        .content-block li {
+            margin: 0.8rem 0;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        /* 视频版块样式 */
+        .video-section {
+            margin: 3rem 0;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .video-container {
+            position: relative;
+            padding-top: 56.25%;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-info {
+            padding: 1.2rem;
+        }
+
+        .video-info h3 {
+            color: var(--primary-color);
+            margin: 0.5rem 0;
+            font-size: 1.3rem;
+        }
+
+        .video-tag {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: #e3f0ed;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-right: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        /* 返回顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+            font-size: 1.5rem;
+        }
+
+        .back-to-top:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .nav ul {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <ul>
+            <li><a href="#basics">中医基础</a></li>
+            <li><a href="#herbs">中药知识</a></li>
+            <li><a href="#videos">视频教学</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- 中医基础 -->
+        <section class="knowledge-section" id="basics">
+            <div class="card">
+                <h2>📜 中医基础理论</h2>
+
+                <div class="content-block">
+                    <h3>阴阳学说</h3>
+                    <ul>
+                        <li>阴阳对立制约：阴阳双方相互抑制（如寒热互制）</li>
+                        <li>阴阳互根互用："阴在内，阳之守也；阳在外，阴之使也"</li>
+                        <li>阴阳消长平衡：四季变化中的阴阳转换</li>
+                        <li>阴阳相互转化："重阴必阳，重阳必阴"的病理表现</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h3>五行学说</h3>
+                    <ul>
+                        <li>相生关系：木→火→土→金→水→木</li>
+                        <li>相克关系：木→土→水→火→金→木</li>
+                        <li>制化规律：五行生克制化的动态平衡</li>
+                        <li>临床应用：五脏疾病的传变规律</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h3>气血津液</h3>
+                    <ul>
+                        <li>气的功能：推动、温煦、防御、固摄、气化</li>
+                        <li>血的生成：水谷精微+肾精+清气</li>
+                        <li>津液代谢：三焦气化的运行过程</li>
+                        <li>气血关系："气为血之帅，血为气之母"</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 中药知识 -->
+        <section class="knowledge-section" id="herbs">
+            <div class="card">
+                <h2>🌿 常用中药材</h2>
+
+                <div class="content-block">
+                    <h3>人参（五加科）</h3>
+                    <ul>
+                        <li>性味归经：甘微苦微温，归脾肺心经</li>
+                        <li>功效应用：大补元气（独参汤）、补脾益肺（四君子汤）、生津止渴（白虎加人参汤）、安神益智（天王补心丹）</li>
+                        <li>使用注意：实证、热证忌用，反藜芦</li>
+                        <li>现代研究：含人参皂苷，增强免疫力，改善记忆</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h3>当归（伞形科）</h3>
+                    <ul>
+                        <li>性味归经：甘辛温，归肝心脾经</li>
+                        <li>功效应用：补血活血（四物汤）、调经止痛（温经汤）、润肠通便（济川煎）</li>
+                        <li>炮制区别：酒当归增强活血，土炒当归健脾止泻</li>
+                        <li>现代研究：含挥发油和阿魏酸，改善微循环</li>
+                    </ul>
+                </div>
+
+                <div class="content-block">
+                    <h3>黄芪（豆科）</h3>
+                    <ul>
+                        <li>性味归经：甘微温，归脾肺经</li>
+                        <li>功效应用：补气升阳（补中益气汤）、益卫固表（玉屏风散）、利水消肿（防己黄芪汤）、托毒生肌（透脓散）</li>
+                        <li>鉴别要点：断面菊花心，金井玉栏</li>
+                        <li>现代研究：含黄芪多糖，增强免疫功能</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 视频教学 -->
+        <section class="video-section" id="videos">
+            <div class="card">
+                <h2>🎥 教学视频</h2>
+                <div class="video-grid">
+                    <div class="video-card">
+                        <div class="video-container">
+                            <iframe src="//www.bilibili.com/video/BV1oy4y1i7uv?vd_source=771c1ad078acec6d854b1ad5b97f0291"
+                                    scrolling="no"
+                                    frameborder="no"
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>中医诊断学基础</h3>
+                            <p><span class="video-tag">四诊</span><span class="video-tag">八纲</span></p>
+                            <p>时长：52小时 | 福建中医药大学</p>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-container">
+                            <iframe src="//www.bilibili.com/video/BV17a4y137NA?vd_source=771c1ad078acec6d854b1ad5b97f0291"
+                                    scrolling="no"
+                                    frameborder="no"
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>中药炮制技术</h3>
+                            <p><span class="video-tag">炒法</span><span class="video-tag">炙法</span></p>
+                            <p>时长：25小时 | 南京中医药大学</p>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-container">
+                            <iframe src="//www.bilibili.com/video/BV1Fx411z77S?vd_source=771c1ad078acec6d854b1ad5b97f0291"
+                                    scrolling="no"
+                                    frameborder="no"
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>针灸治疗学</h3>
+                            <p><span class="video-tag">取穴</span><span class="video-tag">手法</span></p>
+                            <p>时长：50分钟 | 福建中医药大学 </p>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-container">
+                            <iframe src="//www.bilibili.com/video/BV1QN411o77U?vd_source=771c1ad078acec6d854b1ad5b97f0291"
+                                    scrolling="no"
+                                    frameborder="no"
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>方剂学精讲</h3>
+                            <p><span class="video-tag">组方</span><span class="video-tag">配伍</span></p>
+                            <p>时长：40分钟 | 成都中医药大学</p>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-container">
+                            <iframe src="//www.bilibili.com/video/BV15M4m1z7j7?vd_source=771c1ad078acec6d854b1ad5b97f0291"
+                                    scrolling="no"
+                                    frameborder="no"
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>推拿手法教学</h3>
+                            <p><span class="video-tag">滚法</span><span class="video-tag">揉法</span></p>
+                            <p>时长：32分钟 | 手部技巧</p>
+                        </div>
+                    </div>
+
+                    <div class="video-card">
+                        <div class="video-container">
+                            <iframe src="//www.bilibili.com/video/BV1tu411z7So?vd_source=771c1ad078acec6d854b1ad5b97f0291"
+                                    scrolling="no"
+                                    frameborder="no"
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>中药鉴定学</h3>
+                            <p><span class="video-tag">性状</span><span class="video-tag">显微</span></p>
+                            <p>时长：48分钟 | 实物对照</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+        });
+
+        // 返回顶部按钮逻辑
+        window.addEventListener('scroll', () => {
+            const btn = document.querySelector('.back-to-top');
+            btn.style.display = window.scrollY > 500 ? 'flex' : 'none';
+        });
+
+        // 视频卡片悬停效果
+        document.querySelectorAll('.video-card').forEach(card => {
+            card.addEventListener('mouseover', () => {
+                card.style.transform = 'scale(1.02)';
+                card.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            });
+            card.addEventListener('mouseout', () => {
+                card.style.transform = 'scale(1)';
+                card.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+            });
+        });
+    </script>
+</body>
+</html>

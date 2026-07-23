@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册 - 中医药智慧系统</title>
+    <style>
+        :root {
+            --primary-color: #2A5D67;
+            --secondary-color: #B6D3C5;
+            --background-color: #f5f5f5;
+        }
+
+        body {
+            font-family: "微软雅黑", sans-serif;
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: rgba(255,255,255,0.85);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid var(--secondary-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1E484E;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 5px; /* Adjusted margin to be closer to the input */
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #2196F3;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>新用户注册</h2>
+        <form action="{{ url_for('login.register') }}" method="POST">
+            <input type="text" name="username" placeholder="设置登录账号" required>
+            {% if form.errors.username %}
+                <p class="error">{{ form.errors.username[0] }}</p>
+            {% endif %}
+
+            <input type="password" name="password" placeholder="设置登录密码" required>
+            {% if form.errors.password %}
+                <p class="error">{{ form.errors.password[0] }}</p>
+            {% endif %}
+
+            <input type="password" name="password_confirm" placeholder="确认登录密码" required>
+            {% if form.errors.password_confirm %}
+                <p class="error">{{ form.errors.password_confirm[0] }}</p>
+            {% endif %}
+            <button type="submit">立即注册</button>
+            {% if request.args.get('registered') == 'true' %}
+    <p class="success">注册成功！请登录。</p>
+{% endif %}
+        </form>
+
+        <p class="back-link"><a href="{{ url_for('login.login') }}">返回登录</a></p>
+    </div>
+</body>
+</html>

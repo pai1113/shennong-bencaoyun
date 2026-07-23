@@ -1,0 +1,26 @@
+.question-ul {
+    list-style: none;
+    padding-left: 0;
+}
+.side-question-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+.question-main {
+    margin-left: 50px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+.question-title a {
+    color: #333;
+    font-weight: bold;
+}
+.question-content {
+    color: #666;
+    margin: 5px 0;
+}
+.question-detail {
+    color: #999;
+    font-size: 0.9em;
+}

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 中医药智慧系统</title>
+    <style>
+        :root {
+            --primary-color: #2A5D67;
+            --secondary-color: #B6D3C5;
+            --background-color: #f5f5f5;
+        }
+
+        body {
+            font-family: "微软雅黑", sans-serif;
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: rgba(255,255,255,0.85);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab-container {
+            margin-top: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px;
+            background: #E0F0E9;
+            border: none;
+            border-radius: 4px;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .tab-button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid var(--secondary-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button.primary {
+            background: var(--primary-color);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-code img {
+            width: 200px;
+            height: 200px;
+        }
+
+        .success {
+            color: green;
+            font-size: 16px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            text-align: left;
+            margin: 2px 0 8px 0;
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: var(--primary-color); text-align: center">用户登录</h2>
+
+        <!-- 显示 flash 消息 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <script>
+    // 清除 flash 消息
+    window.onload = function() {
+        document.querySelectorAll('.category').forEach(function(el) {
+            el.style.display = 'none';
+        });
+    }
+</script>
+
+        <!-- 注册成功提示 -->
+        {% if session.get('registered') %}
+            <p class="success">注册成功！请登录。</p>
+            {% set registered = session.pop('registered') %} <!-- 清除会话变量 -->
+        {% endif %}
+
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="switchTab('password')">密码登录</button>
+                <button class="tab-button" onclick="switchTab('sms')">短信登录</button>
+                <button class="tab-button" onclick="switchTab('qr')">安全登录</button>
+            </div>
+
+            <!-- 密码登录 -->
+            <div id="password-tab" class="tab-content">
+                <form action="{{ url_for('login.password_login') }}" method="POST" onsubmit="return validatePasswordLogin()">
+                    <input type="text" name="username" placeholder="请输入账号">
+                    <p class="error">{% if form.errors.username %}{{ form.errors.username[0] }}{% endif %}</p>
+
+                    <input type="password" name="password" placeholder="请输入密码">
+                    <p class="error">{% if form.errors.password %}{{ form.errors.password[0] }}{% endif %}</p>
+
+                    <button type="submit" class="primary">立即登录</button>
+                </form>
+                <p style="text-align: center; margin-top: 15px;">
+                    <a href="{{ url_for('login.register') }}" style="color: #2196F3;">没有账号？立即注册</a>
+                </p>
+            </div>
+
+            <!-- 短信登录 -->
+            <div id="sms-tab" class="tab-content" style="display: none;">
+                <form action="{{ url_for('login.sms_login') }}" method="POST" onsubmit="return validateSmsLogin()">
+                    <input type="tel" name="phone" placeholder="请输入手机号码">
+                    <p class="error"></p>
+
+                    <div style="display: flex; gap: 10px; margin: 8px 0;">
+                        <div style="flex: 1;">
+                            <input type="text" name="code" placeholder="请输入验证码">
+                            <p class="error"></p>
+                        </div>
+                        <button type="button" class="primary" style="width: 120px;" onclick="sendCode()">发送验证码</button>
+                    </div>
+
+                    <button type="submit" class="primary">立即登录</button>
+                </form>
+            </div>
+
+            <!-- 安全登录 -->
+            <div id="qr-tab" class="tab-content" style="display: none;">
+                <div class="qr-code">
+                    <p>请使用APP扫描二维码登录</p>
+                    <img src="{{ url_for('static', filename='qr_code.png') }}" alt="二维码">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 新增表单验证逻辑
+        function validatePasswordLogin() {
+            let isValid = true;
+            const username = document.querySelector('#password-tab input[name="username"]').value.trim();
+            const password = document.querySelector('#password-tab input[name="password"]').value.trim();
+
+            // 清除旧错误提示
+            document.querySelectorAll('#password-tab .error').forEach(el => el.textContent = '');
+
+            if (!username) {
+                showError('password-tab', 'username', '请输入账号');
+                isValid = false;
+            }
+            if (!password) {
+                showError('password-tab', 'password', '请输入密码');
+                isValid = false;
+            }
+            return isValid;
+        }
+
+        function validateSmsLogin() {
+            let isValid = true;
+            const phone = document.querySelector('#sms-tab input[name="phone"]').value.trim();
+            const code = document.querySelector('#sms-tab input[name="code"]').value.trim();
+
+            document.querySelectorAll('#sms-tab .error').forEach(el => el.textContent = '');
+
+            if (!phone) {
+                showError('sms-tab', 'phone', '请输入手机号码');
+                isValid = false;
+            }
+            if (!code) {
+                showError('sms-tab', 'code', '请输入验证码');
+                isValid = false;
+            }
+            return isValid;
+        }
+
+        function showError(tabId, fieldName, message) {
+            const input = document.querySelector(`#${tabId} input[name="${fieldName}"]`);
+            const errorElement = input.nextElementSibling;
+            if (errorElement && errorElement.classList.contains('error')) {
+                errorElement.textContent = message;
+            }
+        }
+
+        // 修改后的发送验证码逻辑
+        function sendCode() {
+            const phoneInput = document.querySelector('#sms-tab input[name="phone"]');
+            const phone = phoneInput.value.trim();
+
+            document.querySelector('#sms-tab .error').textContent = '';
+
+            if (!phone) {
+                showError('sms-tab', 'phone', '请输入手机号码');
+                return;
+            }
+            alert('验证码已发送至您的手机');
+        }
+
+        function switchTab(tabName) {
+            // 切换选项卡逻辑
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).style.display = 'block';
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

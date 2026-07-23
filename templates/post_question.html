@@ -1,0 +1,101 @@
+{% extends "basecharacter.html" %}  <!-- 替换为实际父模板文件名 -->
+
+{% block title %}发布问答 - 知识论坛{% endblock %}
+
+{% block body %}
+<div class="form-container">
+    <h2>发布新问题</h2>
+    <form class="question-form" method="POST" action="{{ url_for('discuss.post_question') }}">
+        <!-- 标题输入 -->
+        <div class="form-group">
+            <label for="title">问题标题</label>
+            <input type="text"
+                   id="title"
+                   name="title"
+                   placeholder="请输入标题（最多50字）"
+                   maxlength="50"
+                   required>
+        </div>
+
+        <!-- 内容输入 -->
+        <div class="form-group">
+            <label for="content">问题详情</label>
+            <textarea id="content"
+                      name="content"
+                      rows="6"
+                      placeholder="请详细描述您的问题（最多500字）"
+                      maxlength="500"
+                      required></textarea>
+        </div>
+
+        <!-- 提交按钮 -->
+        <div class="form-actions">
+            <button type="submit" class="submit-btn">发布问题</button>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* 自定义样式 */
+    .form-container {
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 25px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+        color: var(--primary-color);
+        border-bottom: 2px solid var(--secondary-color);
+        padding-bottom: 10px;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+    }
+
+    input:focus, textarea:focus {
+        border-color: var(--primary-color);
+        outline: none;
+    }
+
+    .submit-btn {
+        background: var(--primary-color);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.3s;
+    }
+
+    .submit-btn:hover {
+        background: #1f4a52;
+    }
+
+    .form-actions {
+        text-align: right;
+        margin-top: 25px;
+    }
+</style>
+{% endblock %}
